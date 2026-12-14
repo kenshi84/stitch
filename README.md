@@ -29,19 +29,22 @@ stages 0 to 3.
 
 ```bash
 # 1. clone with the submodules (stage 0 has submodules of its own)
-git clone --recursive https://github.com/vc-bonn/stitch.git
+git clone -b customize --recursive https://github.com/kenshi84/stitch.git
 cd stitch
 
-# 2. create and activate the environment
-conda env create -f environment.yml
-conda activate stitch
+# 2. create and activate the venv (assuming pyenv is installed)
+pyenv local 3.11
+python -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install setuptools wheel ninja
+pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu124
+pip install kaolin==0.18.0 warp-lang==1.11.0 --find-links https://nvidia-kaolin.s3.us-east-2.amazonaws.com/torch-2.4.1_cu124.html
+pip install numpy==2.0.2 scipy==1.17.0 pillow==10.4.0 pyyaml==6.0 tqdm==4.67.1 jaxtyping==0.3.9 polyscope==2.5.0 tensorboard==2.20.0 trimesh==4.6.12 largesteps==0.2.2
 
-# 3. fused-ssim (stage 1; a CUDA extension, compiled against the installed PyTorch)
-pip install --no-build-isolation \
-    "git+https://github.com/rahul-goel/fused-ssim@a7c48d6dd7ac6dc39a7958c7c4452e0b10418f38"
+# 3. compile CUDA extensions (assuming CUDA 12.4 toolkit is available)
+export TORCH_CUDA_ARCH_LIST="7.5;8.0;8.6;8.9"     # This supports T4, A2, L4, A100
 
-# 4. stage 0, stage 1 and this repository (all compile CUDA extensions)
-pip install --no-build-isolation -e submodules/SMHC-Unofficial-Pytorch
 pip install --no-build-isolation -e submodules/Strand-Surfels
 pip install --no-build-isolation -e .
 ```
